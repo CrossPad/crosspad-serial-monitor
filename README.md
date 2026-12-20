@@ -1,0 +1,8 @@
+# Serial Monitor
+
+UART serial monitor with baud rate selection, auto-scroll, clear
+
+## Changelog
+
+- **0.1.1**: fix: closing the app handles an already deleted screen
+- **0.1.0**: first version: live UART output, input field, baud setting

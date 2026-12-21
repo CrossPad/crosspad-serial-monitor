@@ -1,6 +1,7 @@
 #if USE_LVGL
 
 #include "crosspad/app/AppRegistrar.hpp"
+#include "crosspad-gui/design/cp_scale.h"
 #include "crosspad-gui/platform/IGuiPlatform.h"
 #include "crosspad_app.hpp"
 #include "uart/PcUart.hpp"
@@ -207,26 +208,26 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
 
     // Root container
     st->container = lv_obj_create(parent);
-    lv_obj_set_size(st->container, lv_obj_get_content_width(parent),
-                    lv_obj_get_content_height(parent));
+    lv_obj_set_size(st->container, CP_S(cp_unscale(lv_obj_get_content_width(parent))),
+                    CP_S(cp_unscale(lv_obj_get_content_height(parent))));
     lv_obj_set_style_bg_color(st->container, lv_color_hex(0x0A0A0A), 0);
     lv_obj_set_style_border_width(st->container, 0, 0);
-    lv_obj_set_style_pad_all(st->container, 4, 0);
+    lv_obj_set_style_pad_all(st->container, CP_S(4), 0);
     lv_obj_set_style_radius(st->container, 0, 0);
     lv_obj_center(st->container);
     lv_obj_set_flex_flow(st->container, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_style_pad_row(st->container, 3, 0);
+    lv_obj_set_style_pad_row(st->container, CP_S(3), 0);
     lv_obj_remove_flag(st->container, LV_OBJ_FLAG_SCROLLABLE);
 
     // ── Top toolbar ──
     lv_obj_t* toolbar = lv_obj_create(st->container);
-    lv_obj_set_size(toolbar, LV_PCT(100), 22);
+    lv_obj_set_size(toolbar, LV_PCT(100), CP_S(22));
     lv_obj_set_style_bg_opa(toolbar, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(toolbar, 0, 0);
     lv_obj_set_style_pad_all(toolbar, 0, 0);
     lv_obj_remove_flag(toolbar, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_flex_flow(toolbar, LV_FLEX_FLOW_ROW);
-    lv_obj_set_style_pad_column(toolbar, 4, 0);
+    lv_obj_set_style_pad_column(toolbar, CP_S(4), 0);
     lv_obj_set_flex_align(toolbar, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
     // Status label (port + baud)
@@ -237,7 +238,7 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
     lv_obj_set_flex_grow(st->statusLabel, 1);
     // One line, however long the port name.
     lv_label_set_long_mode(st->statusLabel, LV_LABEL_LONG_DOT);
-    lv_obj_set_height(st->statusLabel, lv_font_get_line_height(&lv_font_montserrat_10));
+    lv_obj_set_height(st->statusLabel, CP_S(cp_unscale(lv_font_get_line_height(&lv_font_montserrat_10))));
 
     // Baud rate dropdown
     st->baudDropdown = lv_dropdown_create(toolbar);
@@ -249,21 +250,21 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
     lv_dropdown_set_options(st->baudDropdown, baudOpts.c_str());
     lv_dropdown_set_selected(st->baudDropdown,
                              findBaudIndex(pc_platform_get_uart().getBaudRate()));
-    lv_obj_set_size(st->baudDropdown, 70, 20);
+    lv_obj_set_size(st->baudDropdown, CP_S(70), CP_S(20));
     lv_obj_set_style_text_font(st->baudDropdown, &lv_font_montserrat_10, 0);
-    lv_obj_set_style_pad_all(st->baudDropdown, 2, 0);
+    lv_obj_set_style_pad_all(st->baudDropdown, CP_S(2), 0);
     lv_obj_set_style_bg_color(st->baudDropdown, lv_color_hex(0x222222), 0);
     lv_obj_set_style_text_color(st->baudDropdown, lv_color_hex(0xCCCCCC), 0);
     lv_obj_set_style_border_color(st->baudDropdown, lv_color_hex(0x444444), 0);
-    lv_obj_set_style_border_width(st->baudDropdown, 1, 0);
-    lv_obj_set_style_radius(st->baudDropdown, 3, 0);
+    lv_obj_set_style_border_width(st->baudDropdown, CP_S(1), 0);
+    lv_obj_set_style_radius(st->baudDropdown, CP_S(3), 0);
     lv_obj_add_event_cb(st->baudDropdown, onBaudChanged, LV_EVENT_VALUE_CHANGED, st);
 
     // Clear button
     st->clearBtn = lv_button_create(toolbar);
-    lv_obj_set_size(st->clearBtn, 40, 20);
+    lv_obj_set_size(st->clearBtn, CP_S(40), CP_S(20));
     lv_obj_set_style_bg_color(st->clearBtn, lv_color_hex(0x333333), 0);
-    lv_obj_set_style_radius(st->clearBtn, 3, 0);
+    lv_obj_set_style_radius(st->clearBtn, CP_S(3), 0);
     lv_obj_set_style_pad_all(st->clearBtn, 0, 0);
     lv_obj_t* clrLbl = lv_label_create(st->clearBtn);
     lv_label_set_text(clrLbl, "CLR");
@@ -274,9 +275,9 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
 
     // Auto-scroll toggle
     st->autoScrollBtn = lv_button_create(toolbar);
-    lv_obj_set_size(st->autoScrollBtn, 20, 20);
+    lv_obj_set_size(st->autoScrollBtn, CP_S(20), CP_S(20));
     lv_obj_set_style_bg_color(st->autoScrollBtn, lv_color_hex(0xFF9900), 0);
-    lv_obj_set_style_radius(st->autoScrollBtn, 3, 0);
+    lv_obj_set_style_radius(st->autoScrollBtn, CP_S(3), 0);
     lv_obj_set_style_pad_all(st->autoScrollBtn, 0, 0);
     lv_obj_t* scrollLbl = lv_label_create(st->autoScrollBtn);
     lv_label_set_text(scrollLbl, LV_SYMBOL_DOWN);
@@ -290,10 +291,10 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
     lv_obj_set_size(st->scrollArea, LV_PCT(100), LV_SIZE_CONTENT);
     lv_obj_set_flex_grow(st->scrollArea, 1);
     lv_obj_set_style_bg_color(st->scrollArea, lv_color_hex(0x0A0A0A), 0);
-    lv_obj_set_style_border_width(st->scrollArea, 1, 0);
+    lv_obj_set_style_border_width(st->scrollArea, CP_S(1), 0);
     lv_obj_set_style_border_color(st->scrollArea, lv_color_hex(0x333333), 0);
-    lv_obj_set_style_pad_all(st->scrollArea, 4, 0);
-    lv_obj_set_style_radius(st->scrollArea, 2, 0);
+    lv_obj_set_style_pad_all(st->scrollArea, CP_S(4), 0);
+    lv_obj_set_style_radius(st->scrollArea, CP_S(2), 0);
     lv_obj_add_flag(st->scrollArea, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_scrollbar_mode(st->scrollArea, LV_SCROLLBAR_MODE_AUTO);
 
@@ -307,33 +308,33 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
 
     // ── Input row (text area + send button) ──
     lv_obj_t* inputRow = lv_obj_create(st->container);
-    lv_obj_set_size(inputRow, LV_PCT(100), 28);
+    lv_obj_set_size(inputRow, LV_PCT(100), CP_S(28));
     lv_obj_set_style_bg_opa(inputRow, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(inputRow, 0, 0);
     lv_obj_set_style_pad_all(inputRow, 0, 0);
     lv_obj_remove_flag(inputRow, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_flex_flow(inputRow, LV_FLEX_FLOW_ROW);
-    lv_obj_set_style_pad_column(inputRow, 4, 0);
+    lv_obj_set_style_pad_column(inputRow, CP_S(4), 0);
 
     // Text input
     st->inputTA = lv_textarea_create(inputRow);
     lv_textarea_set_one_line(st->inputTA, true);
     lv_textarea_set_placeholder_text(st->inputTA, "Send...");
     lv_obj_set_flex_grow(st->inputTA, 1);
-    lv_obj_set_height(st->inputTA, 26);
+    lv_obj_set_height(st->inputTA, CP_S(26));
     lv_obj_set_style_text_font(st->inputTA, &lv_font_montserrat_10, 0);
     lv_obj_set_style_bg_color(st->inputTA, lv_color_hex(0x1A1A1A), 0);
     lv_obj_set_style_text_color(st->inputTA, lv_color_hex(0xDDDDDD), 0);
     lv_obj_set_style_border_color(st->inputTA, lv_color_hex(0x444444), 0);
-    lv_obj_set_style_border_width(st->inputTA, 1, 0);
-    lv_obj_set_style_radius(st->inputTA, 3, 0);
-    lv_obj_set_style_pad_all(st->inputTA, 4, 0);
+    lv_obj_set_style_border_width(st->inputTA, CP_S(1), 0);
+    lv_obj_set_style_radius(st->inputTA, CP_S(3), 0);
+    lv_obj_set_style_pad_all(st->inputTA, CP_S(4), 0);
 
     // Send button
     lv_obj_t* sendBtn = lv_button_create(inputRow);
-    lv_obj_set_size(sendBtn, 44, 26);
+    lv_obj_set_size(sendBtn, CP_S(44), CP_S(26));
     lv_obj_set_style_bg_color(sendBtn, lv_color_hex(0xFF9900), 0);
-    lv_obj_set_style_radius(sendBtn, 3, 0);
+    lv_obj_set_style_radius(sendBtn, CP_S(3), 0);
     lv_obj_set_style_pad_all(sendBtn, 0, 0);
     lv_obj_t* sendLbl = lv_label_create(sendBtn);
     lv_label_set_text(sendLbl, "Send");

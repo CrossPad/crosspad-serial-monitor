@@ -4,6 +4,7 @@
 #include "crosspad-gui/design/cp_scale.h"
 #include "crosspad-gui/design/cp_style.h"
 #include "crosspad-gui/platform/IGuiPlatform.h"
+#include "crosspad-gui/components/ui_text_prompt.h"
 #include "crosspad_app.hpp"
 #include "uart/PcUart.hpp"
 #include "lvgl.h"
@@ -144,6 +145,20 @@ static void onInputSend(lv_event_t* e)
     }
 
     lv_textarea_set_text(st->inputTA, "");
+}
+
+/// The encoder has no letters: pressed on the field, it types on the prompt's
+/// keyboard, and Send is the next step of the walk.
+static void onInputFocused(lv_event_t* e)
+{
+    auto* st = static_cast<SerialMonitorState*>(lv_event_get_user_data(e));
+    lv_group_t* g = lv_obj_get_group(st->inputTA);
+    if (!g || !lv_group_get_editing(g) || lv_group_get_focused(g) != st->inputTA) return;
+    lv_group_set_editing(g, false);
+    crosspad_gui::ui_text_prompt("Send", lv_textarea_get_text(st->inputTA), 0, 0,
+        [](bool ok, const char* text, void* user) {
+            if (ok) lv_textarea_set_text(static_cast<SerialMonitorState*>(user)->inputTA, text);
+        }, st);
 }
 
 /* ── Clear button ────────────────────────────────────────────────────── */
@@ -346,6 +361,7 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
 
     // Also send on Enter in text area
     lv_obj_add_event_cb(st->inputTA, onInputSend, LV_EVENT_READY, st);
+    lv_obj_add_event_cb(st->inputTA, onInputFocused, LV_EVENT_FOCUSED, st);
 
     // ── Poll timer ──
     st->pollTimer = lv_timer_create(onPollTimer, POLL_INTERVAL_MS, st);

@@ -2,6 +2,7 @@
 
 #include "crosspad/app/AppRegistrar.hpp"
 #include "crosspad-gui/design/cp_scale.h"
+#include "crosspad-gui/design/cp_style.h"
 #include "crosspad-gui/platform/IGuiPlatform.h"
 #include "crosspad_app.hpp"
 #include "uart/PcUart.hpp"
@@ -95,11 +96,11 @@ static void onPollTimer(lv_timer_t* t)
             snprintf(buf, sizeof(buf), "%s @ %u",
                      uart.getPortName().c_str(),
                      static_cast<uint32_t>(uart.getBaudRate()));
-            lv_label_set_text(st->statusLabel, buf);
-            lv_obj_set_style_text_color(st->statusLabel, lv_color_hex(0xFF9900), 0);
+            cp_label_text(st->statusLabel, buf);
+            cp_style_color(st->statusLabel, LV_STYLE_TEXT_COLOR, lv_color_hex(0xFF9900));
         } else {
-            lv_label_set_text(st->statusLabel, "Not connected");
-            lv_obj_set_style_text_color(st->statusLabel, lv_color_hex(0x666666), 0);
+            cp_label_text(st->statusLabel, "Not connected");
+            cp_style_color(st->statusLabel, LV_STYLE_TEXT_COLOR, lv_color_hex(0x666666));
         }
     }
 
@@ -232,7 +233,7 @@ static lv_obj_t* lv_CreateSerialMonitor(lv_obj_t* parent, App* a)
 
     // Status label (port + baud)
     st->statusLabel = lv_label_create(toolbar);
-    lv_label_set_text(st->statusLabel, "Not connected");
+    cp_label_text(st->statusLabel, "Not connected");
     lv_obj_set_style_text_font(st->statusLabel, &lv_font_montserrat_10, 0);
     lv_obj_set_style_text_color(st->statusLabel, lv_color_hex(0x666666), 0);
     lv_obj_set_flex_grow(st->statusLabel, 1);
